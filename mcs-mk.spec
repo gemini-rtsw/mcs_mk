@@ -15,14 +15,18 @@
 Summary: %{name} Package
 Name: %{name}
 Version: %{version}
-Release: 8.git%{git_hash}%{?dist}
+Release: 9.git%{git_hash}%{?dist}
 License: EPICS Open License
 Group: Applications/Engineering
 Source0: %{name}-%{version}.tar.gz
 ExclusiveArch: %{arch}
 Prefix: %{_prefix}
-BuildRequires: re2c 
-BuildRequires: tdct
+%if 0%{?rhel} == 8
+BuildRequires: re2c              = 0.14.3-2%{?dist}
+%else
+BuildRequires: re2c              = 2.2-1%{?dist}
+%endif
+BuildRequires: tdct              = 2.18.6-5%{?dist}
 BuildRequires: epics-base-devel  = 7.0.7-0.git.054b1d4%{?dist}
 BuildRequires: sequencer-devel   = 2.2.9.e5e3615-4.git.33e0208%{?dist}
 BuildRequires: autosave-devel    = 5.10.2-0.git.a1aa193%{?dist}
@@ -49,8 +53,12 @@ This is the module %{name}.
 Summary: %{name}-devel Package
 Group: Development/Gemini
 Requires: %{name} = %{version}-%{release}
-Requires: re2c 
-Requires: tdct
+%if 0%{?rhel} == 8
+Requires: re2c              = 0.14.3-2%{?dist}
+%else
+Requires: re2c              = 2.2-1%{?dist}
+%endif
+Requires: tdct              = 2.18.6-5%{?dist}
 Requires: epics-base-devel  = 7.0.7-0.git.054b1d4%{?dist}
 Requires: sequencer-devel   = 2.2.9.e5e3615-4.git.33e0208%{?dist}
 Requires: autosave-devel    = 5.10.2-0.git.a1aa193%{?dist}
@@ -90,6 +98,10 @@ cp -r db $RPM_BUILD_ROOT/%{_prefix}/%{name}
 cp -r bin $RPM_BUILD_ROOT/%{_prefix}/%{name}
 cp -r include $RPM_BUILD_ROOT/%{_prefix}/%{name}
 cp -r configure $RPM_BUILD_ROOT/%{_prefix}/%{name}
+# The crate's PPCBug parameters (bootsmith MKO-PROD-MCS) TFTP mcs.boot and run
+# stmcs from the top directory, so dbd/ and db/ resolve relative to it.
+ln -s bin/RTEMS-mvme2700/mcs-mk-ioc.boot   $RPM_BUILD_ROOT/%{_prefix}/%{name}/mcs.boot
+ln -s bin/RTEMS-mvme2700/stmcs-mk-ioc.boot $RPM_BUILD_ROOT/%{_prefix}/%{name}/stmcs
 
 
 %postun
@@ -108,6 +120,8 @@ rm -rf $RPM_BUILD_ROOT
    /%{_prefix}/%{name}/dbd
    /%{_prefix}/%{name}/include
    /%{_prefix}/%{name}/configure
+   /%{_prefix}/%{name}/mcs.boot
+   /%{_prefix}/%{name}/stmcs
 
 
 %files devel
