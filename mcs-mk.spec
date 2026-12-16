@@ -21,7 +21,11 @@ Group: Applications/Engineering
 Source0: %{name}-%{version}.tar.gz
 ExclusiveArch: %{arch}
 Prefix: %{_prefix}
-BuildRequires: re2c 
+%if 0%{?rhel} == 8
+BuildRequires: re2c              = 0.14.3-2%{?dist}
+%else
+BuildRequires: re2c              = 2.2-1%{?dist}
+%endif
 BuildRequires: tdct              = 2.18.6-5%{?dist}
 BuildRequires: epics-base-devel  = 7.0.7-0.git.054b1d4%{?dist}
 BuildRequires: sequencer-devel   = 2.2.9.e5e3615-4.git.33e0208%{?dist}
@@ -49,7 +53,11 @@ This is the module %{name}.
 Summary: %{name}-devel Package
 Group: Development/Gemini
 Requires: %{name} = %{version}-%{release}
-Requires: re2c 
+%if 0%{?rhel} == 8
+Requires: re2c              = 0.14.3-2%{?dist}
+%else
+Requires: re2c              = 2.2-1%{?dist}
+%endif
 Requires: tdct              = 2.18.6-5%{?dist}
 Requires: epics-base-devel  = 7.0.7-0.git.054b1d4%{?dist}
 Requires: sequencer-devel   = 2.2.9.e5e3615-4.git.33e0208%{?dist}
